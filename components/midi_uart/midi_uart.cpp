@@ -1,0 +1,60 @@
+#include "midi_uart.h"
+
+#include <algorithm>
+
+#include "esphome/core/log.h"
+
+namespace esphome::midi_uart {
+
+static const char *const TAG = "midi_uart";
+
+// 31250 baud is 3125 bytes/s, about 50 bytes per 16 ms loop. Reading at most this much per loop keeps a burst
+// (e.g. a large SysEx dump) from holding up other components; the UART buffer keeps the rest for the next loop.
+static constexpr size_t MAX_BYTES_PER_LOOP = 128;
+static constexpr size_t READ_CHUNK = 32;
+
+void MidiUartPort::setup() { this->setup_midi_port_(); }
+
+void MidiUartPort::loop() {
+  if (!this->rx_enabled_)
+    return;
+  uint8_t buffer[READ_CHUNK];
+  size_t budget = MAX_BYTES_PER_LOOP;
+  while (budget > 0) {
+    const size_t available = this->available();
+    if (available == 0)
+      break;
+    const size_t count = std::min({available, budget, READ_CHUNK});
+    if (!this->read_array(buffer, count))
+      break;
+    this->receive_bytes_(buffer, count);
+    budget -= count;
+  }
+}
+
+void MidiUartPort::send_message_(const midi::MidiMessage &msg) {
+  if (!this->tx_enabled_)
+    return;
+  if (msg.is_sysex()) {
+    // Written straight from the view; the encoder only needs to know running status is cleared.
+    this->encoder_.note_sent(msg);
+    this->write_array(msg.sysex_data, msg.sysex_length);
+    return;
+  }
+  uint8_t buffer[midi::MIDI_MAX_SHORT_MESSAGE_LENGTH];
+  const size_t length = this->encoder_.encode(msg, buffer, sizeof(buffer));
+  if (length != 0)
+    this->write_array(buffer, length);
+}
+
+void MidiUartPort::dump_config() {
+  ESP_LOGCONFIG(TAG,
+                "MIDI UART port:\n"
+                "  Receive: %s\n"
+                "  Send: %s\n"
+                "  Running status: %s",
+                YESNO(this->rx_enabled_), YESNO(this->tx_enabled_), YESNO(this->encoder_.get_running_status()));
+  this->dump_midi_port_config_(TAG);
+}
+
+}  // namespace esphome::midi_uart
