@@ -1,0 +1,50 @@
+# No `midi:` block at all: `midi` is only auto-loaded by midi_uart and must create no virtual port.
+# Also covers a receive-only and a send-only UART bus.
+esphome:
+  name: midi-uart-test-no-midi
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+logger:
+  level: VERY_VERBOSE
+
+external_components:
+  - source:
+      type: local
+      path: ../../esphome_midi/components
+  - source:
+      type: local
+      path: ../components
+
+uart:
+  - id: uart_in
+    rx_pin: GPIO16
+    baud_rate: 31250
+  - id: uart_out
+    tx_pin: GPIO17
+    baud_rate: 31250
+
+midi_uart:
+  - id: din_in
+    uart_id: uart_in
+    thru: [din_out]
+    on_message:
+      - then:
+          - lambda: |-
+              ESP_LOGD("test", "in: status 0x%02X", msg.status);
+  - id: din_out
+    uart_id: uart_out
+    running_status: true
+
+interval:
+  - interval: 10s
+    then:
+      - midi.send_note_on:
+          id: din_out
+          note: 60
+      - midi.inject:
+          id: din_in
+          data: [0x90, 0x3C, 0x64]

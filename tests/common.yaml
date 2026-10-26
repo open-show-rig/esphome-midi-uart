@@ -1,0 +1,76 @@
+# Shared compile-test config for midi_uart. Each per-target file defines uart buses `uart_a` and `uart_b`.
+# Two UART ports thru to each other and into a virtual bus where the automations live.
+
+midi:
+  - id: midi_bus
+    loopback: true
+    on_note_on:
+      - then:
+          - logger.log:
+              format: "bus note on ch %u note %u vel %u"
+              args: [channel, note, velocity]
+    on_sysex:
+      - then:
+          - lambda: |-
+              ESP_LOGD("test", "bus SysEx of %u bytes", (unsigned) data.size());
+
+midi_uart:
+  - id: din_a
+    uart_id: uart_a
+    running_status: true
+    thru: [din_b, midi_bus]
+    on_control_change:
+      - channel: 1
+        control: [1, 7]
+        then:
+          - midi.send_control_change:
+              id: din_b
+              channel: !lambda return channel;
+              control: !lambda return control;
+              value: !lambda return value;
+    on_realtime:
+      - type: [start, stop]
+        then:
+          - logger.log: "din_a transport"
+  - id: din_b
+    uart_id: uart_b
+    sysex_max_length: 64
+    note_on_velocity_zero_as_note_off: false
+    thru: [din_a]
+
+interval:
+  - interval: 10s
+    then:
+      - midi.send_note_on:
+          id: din_a
+          note: 60
+      - midi.send_note_off:
+          id: din_a
+          note: 60
+      - midi.send_program_change:
+          id: din_b
+          channel: 10
+          program: 3
+      - midi.send_pitch_bend:
+          id: din_b
+          value: 4000
+      - midi.send_sysex:
+          id: din_b
+          data: [0x7E, 0x7F, 0x06, 0x01]
+      - midi.send_realtime:
+          id: din_a
+          type: clock
+      - midi.send_raw:
+          id: din_a
+          data: [0xB0, 0x7B, 0x00]
+      - midi.inject:
+          id: din_a
+          data: [0x90, 0x3C, 0x64]
+      - midi.send_note_on:
+          id: midi_bus
+          note: 62
+      - if:
+          condition:
+            midi.is_connected: din_b
+          then:
+            - logger.log: "din_b connected"

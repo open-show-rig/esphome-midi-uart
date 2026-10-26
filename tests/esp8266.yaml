@@ -1,0 +1,33 @@
+esphome:
+  name: midi-uart-test-esp8266
+
+esp8266:
+  board: d1_mini
+
+# The hardware UART is used for MIDI, so serial logging is off.
+logger:
+  level: VERY_VERBOSE
+  baud_rate: 0
+
+external_components:
+  - source:
+      type: local
+      path: ../../esphome_midi/components
+  - source:
+      type: local
+      path: ../components
+
+uart:
+  # Hardware UART0
+  - id: uart_a
+    rx_pin: GPIO3
+    tx_pin: GPIO1
+    baud_rate: 31250
+  # Software serial
+  - id: uart_b
+    rx_pin: GPIO13
+    tx_pin: GPIO15
+    baud_rate: 31250
+
+packages:
+  midi_uart: !include common.yaml

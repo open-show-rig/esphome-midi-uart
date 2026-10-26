@@ -1,0 +1,31 @@
+esphome:
+  name: midi-uart-test-bk72xx
+
+bk72xx:
+  board: generic-bk7231n-qfn32-tuya
+
+# Both hardware UARTs are used for MIDI, so serial logging is off.
+logger:
+  level: VERY_VERBOSE
+  baud_rate: 0
+
+external_components:
+  - source:
+      type: local
+      path: ../../esphome_midi/components
+  - source:
+      type: local
+      path: ../components
+
+uart:
+  - id: uart_a
+    rx_pin: P10
+    tx_pin: P11
+    baud_rate: 31250
+  - id: uart_b
+    rx_pin: P1
+    tx_pin: P0
+    baud_rate: 31250
+
+packages:
+  midi_uart: !include common.yaml
