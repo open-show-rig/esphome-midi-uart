@@ -5,7 +5,13 @@ An [ESPHome](https://esphome.io) external component for classic 5-pin DIN (or TR
 [`midi`](../esphome_midi) base component: every `midi_uart` port has all the options, triggers and actions of a
 MIDI port, and can thru to and from any other MIDI port (virtual, USB, BLE, …).
 
-> Status: work in progress. The API below describes the intended design and may still change.
+## Features
+
+- MIDI in, MIDI out, or both, on any UART that ESPHome supports (ESP32 with ESP-IDF or Arduino, ESP8266,
+  RP2040, LibreTiny).
+- Several ports at once, with thru between them and to other port types.
+- Optional running status when sending.
+- No Arduino MIDI library, no memory allocation while receiving or sending.
 
 ## Installation
 
@@ -38,12 +44,98 @@ midi_uart:
               args: [channel, note, velocity]
 ```
 
+No `midi:` block is needed; add one only if you want a virtual port.
+
 ## Configuration variables
 
-- **uart_id** (*Optional*, ID): The `uart` bus. It must use 31250 baud, 8 data bits, no parity, 1 stop bit. It may
-  have only `rx_pin` (receive only) or only `tx_pin` (send only).
-- **running_status** (*Optional*, boolean): Leave out repeated status bytes when sending. Default `false`.
-- All [MIDI port options, triggers and actions](../esphome_midi/README.md).
+- **id** (*Optional*, ID): The port ID, used by actions, conditions and `thru`.
+- **uart_id** (*Optional*, ID): The `uart` bus. Required when there is more than one. The bus must use
+  `baud_rate: 31250` with the default 8 data bits, no parity and 1 stop bit (checked when validating the config).
+  It may have only an `rx_pin` (MIDI in only) or only a `tx_pin` (MIDI out only).
+- **running_status** (*Optional*, boolean): When sending, leave out the status byte of a channel message that has
+  the same status as the one before. Saves bandwidth; some old receivers mishandle it. Default `false`.
+
+Plus the options shared by every MIDI port (see the [`midi` README](../esphome_midi/README.md)):
+
+- **thru** (*Optional*, list of port IDs): Ports every received message is sent out of.
+- **sysex_max_length** (*Optional*, int, 4–8192): Largest SysEx message kept, including `F0`/`F7`. Default `128`.
+- **note_on_velocity_zero_as_note_off** (*Optional*, boolean): Default `true`.
+
+## Triggers, actions and conditions
+
+All the triggers (`on_message`, `on_note_on`, `on_note_off`, `on_control_change`, `on_program_change`,
+`on_pitch_bend`, `on_channel_pressure`, `on_poly_pressure`, `on_sysex`, `on_realtime`), actions (`midi.send_*`,
+`midi.send_raw`, `midi.inject`) and the `midi.is_connected` condition of the
+[`midi` component](../esphome_midi/README.md) work on `midi_uart` ports. A UART port is always "connected".
+
+## Examples
+
+### MIDI thru box with a merge point
+
+```yaml
+uart:
+  - id: uart_1
+    rx_pin: GPIO16
+    tx_pin: GPIO17
+    baud_rate: 31250
+  - id: uart_2
+    rx_pin: GPIO18
+    tx_pin: GPIO19
+    baud_rate: 31250
+
+midi:
+  - id: midi_bus           # one place for automations
+    loopback: true
+    on_program_change:
+      - then:
+          - logger.log:
+              format: "Program %u on channel %u"
+              args: [program, channel]
+
+midi_uart:
+  - id: din_1
+    uart_id: uart_1
+    thru: [din_2, midi_bus]
+  - id: din_2
+    uart_id: uart_2
+    thru: [din_1, midi_bus]
+```
+
+### Send-only port with running status
+
+```yaml
+uart:
+  - id: uart_out
+    tx_pin: GPIO17
+    baud_rate: 31250
+
+midi_uart:
+  - id: din_out
+    uart_id: uart_out
+    running_status: true
+
+button:
+  - platform: template
+    name: All notes off
+    on_press:
+      - midi.send_control_change:
+          id: din_out
+          control: 123
+          value: 0
+```
+
+## Hardware notes
+
+- MIDI IN needs an opto-isolator (e.g. 6N138 or H11L1) between the DIN socket and the RX pin, as in the MIDI 1.0
+  electrical specification. MIDI OUT at 3.3 V uses 33 Ω / 10 Ω resistors (MIDI 1.0 3.3 V spec update) or a buffer.
+- On ESP8266, the only full hardware UART is the one used for logging and flashing; set `logger: baud_rate: 0`
+  to use it for MIDI, or use software serial on other pins.
+
+## Limitations
+
+- At most 128 bytes are read per main loop pass (MIDI delivers about 50 bytes per 16 ms pass at full speed). The
+  UART's own receive buffer holds the rest, so keep the `uart` `rx_buffer_size` large enough for long SysEx dumps.
+- Running status is only used for sending. Received running status is always understood.
 
 ## License
 
