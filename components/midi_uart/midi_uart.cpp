@@ -6,7 +6,7 @@
 
 namespace esphome::midi_uart {
 
-static const char *const TAG = "midi_uart";
+static const char *const TAG = "midi.uart";
 
 // 31250 baud is 3125 bytes/s, about 50 bytes per 16 ms loop. Reading at most this much per loop keeps a burst
 // (e.g. a large SysEx dump) from holding up other components; the UART buffer keeps the rest for the next loop.
