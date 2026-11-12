@@ -8,7 +8,7 @@ from esphome.core import CORE
 from esphome.types import ConfigType
 
 AUTO_LOAD = ["midi"]
-CODEOWNERS = []
+CODEOWNERS = ["@bibach"]
 DEPENDENCIES = ["uart"]
 DOMAIN = "midi_uart"
 MULTI_CONF = True
