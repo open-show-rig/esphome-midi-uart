@@ -65,4 +65,4 @@ async def to_code(config: ConfigType) -> None:
         cg.add(var.set_rx_enabled(False))
     if not tx_enabled:
         cg.add(var.set_tx_enabled(False))
-    await midi.register_midi_port(var, config)
+    await midi.register_midi_port(var, config, False)
