@@ -59,6 +59,8 @@ Plus the options shared by every MIDI port (see the [`midi` README](../esphome_m
 
 - **thru** (*Optional*, list of port IDs): Ports every received message is sent out of. Listing this port's own
   ID enables soft-thru (daisy-chaining MIDI IN to MIDI OUT) without a validation warning.
+- **allow_thru_echo** (*Optional*, boolean): Allow messages originating on this port to be forwarded back out of
+  it through an intermediate loopback bus. Default `false`.
 - **sysex_max_length** (*Optional*, int, 4–8192): Largest SysEx message kept, including `F0`/`F7`. Default `128`.
 - **note_on_velocity_zero_as_note_off** (*Optional*, boolean): Default `true`.
 
