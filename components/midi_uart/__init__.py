@@ -29,7 +29,7 @@ CONFIG_SCHEMA = (
             cv.Optional(CONF_RUNNING_STATUS, default=False): cv.boolean,
         }
     )
-    .extend(midi.MIDI_PORT_SCHEMA)
+    .extend(midi.midi_port_schema(warn_on_self_thru=False))
     .extend(uart.UART_DEVICE_SCHEMA)
     .extend(cv.COMPONENT_SCHEMA)
 )
@@ -65,4 +65,4 @@ async def to_code(config: ConfigType) -> None:
         cg.add(var.set_rx_enabled(False))
     if not tx_enabled:
         cg.add(var.set_tx_enabled(False))
-    await midi.register_midi_port(var, config, False)
+    await midi.register_midi_port(var, config)
