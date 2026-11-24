@@ -6,7 +6,7 @@ guide one level up (`../CLAUDE.md`) is the authority on design; this file covers
 ## Dependency on esphome_midi
 
 - `midi_uart` is a transport for the `midi` base component in the sibling repo `../esphome_midi`. It relies on
-  the contract described in `../esphome_midi/CLAUDE.md` (`MidiPort`, `MIDI_PORT_SCHEMA`, `register_midi_port`,
+  the contract described in `../esphome_midi/CLAUDE.md` (`MidiPort`, `midi_port_schema`, `register_midi_port`,
   `MidiStreamEncoder`).
 - Test YAMLs reference both repos with **local relative paths**, assuming the sibling layout:
   ```yaml
@@ -44,10 +44,8 @@ tests/
 ## Tests
 
 From the workspace root: `esphome compile esphome_midi_uart/tests/<target>.yaml`.
-As of the first version these had **not** been run (the `esphome` wrapper needed a TTY); see `../PROGRESS.md`.
 
 ## Conventions
 
 - Follow `../CLAUDE.md` code style. No Arduino, no allocation in `loop()` or `send_message_()`.
 - Keep `README.md` in sync with the implemented API.
-- No LICENSE file until Brandon picks one.

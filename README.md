@@ -57,7 +57,8 @@ No `midi:` block is needed; add one only if you want a virtual port.
 
 Plus the options shared by every MIDI port (see the [`midi` README](../esphome_midi/README.md)):
 
-- **thru** (*Optional*, list of port IDs): Ports every received message is sent out of.
+- **thru** (*Optional*, list of port IDs): Ports every received message is sent out of. Listing this port's own
+  ID enables soft-thru (daisy-chaining MIDI IN to MIDI OUT) without a validation warning.
 - **sysex_max_length** (*Optional*, int, 4–8192): Largest SysEx message kept, including `F0`/`F7`. Default `128`.
 - **note_on_velocity_zero_as_note_off** (*Optional*, boolean): Default `true`.
 
@@ -139,4 +140,10 @@ button:
 
 ## License
 
-Not yet chosen.
+This project is licensed under the same dual-license
+arrangement as ESPHome:
+
+- C++ runtime code: GPL-3.0-only
+- Python and other files: MIT
+
+See [LICENSE](LICENSE) for details.
