@@ -67,9 +67,11 @@ Plus the options shared by every MIDI port (see the [`midi` README](../esphome_m
 ## Triggers, actions and conditions
 
 All the triggers (`on_message`, `on_note_on`, `on_note_off`, `on_control_change`, `on_program_change`,
-`on_pitch_bend`, `on_channel_pressure`, `on_poly_pressure`, `on_sysex`, `on_realtime`), actions (`midi.send_*`,
-`midi.send_raw`, `midi.inject`) and the `midi.is_connected` condition of the
+`on_pitch_bend`, `on_channel_pressure`, `on_poly_pressure`, `on_sysex`, `on_realtime`), actions (`midi.send`,
+`midi.send_*`, `midi.send_raw`, `midi.inject`) and the `midi.is_connected` condition of the
 [`midi` component](../esphome_midi/README.md) work on `midi_uart` ports. A UART port is always "connected".
+See [`esphome_midi/EXAMPLES.md`](../esphome_midi/EXAMPLES.md) for filtering-thru, remapping, and routing
+patterns.
 
 ## Examples
 
