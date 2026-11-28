@@ -1,12 +1,12 @@
 # esphome_midi_uart — agent guide
 
 This repo holds the ESPHome external component `midi_uart`: DIN/TRS MIDI over an ESPHome `uart` bus. The workspace
-guide one level up (`../CLAUDE.md`) is the authority on design; this file covers what is specific to this repo.
+guide one level up (`../AGENTS.md`) is the authority on design; this file covers what is specific to this repo.
 
 ## Dependency on esphome_midi
 
 - `midi_uart` is a transport for the `midi` base component in the sibling repo `../esphome_midi`. It relies on
-  the contract described in `../esphome_midi/CLAUDE.md` (`MidiPort`, `midi_port_schema`, `register_midi_port`,
+  the contract described in `../esphome_midi/AGENTS.md` (`MidiPort`, `midi_port_schema`, `register_midi_port`,
   `MidiStreamEncoder`).
 - Test YAMLs reference both repos with **local relative paths**, assuming the sibling layout:
   ```yaml
@@ -52,5 +52,5 @@ From the workspace root: `esphome compile esphome_midi_uart/tests/<target>.yaml`
 
 ## Conventions
 
-- Follow `../CLAUDE.md` code style. No Arduino, no allocation in `loop()` or `send_message_()`.
+- Follow `../AGENTS.md` code style. No Arduino, no allocation in `loop()` or `send_message_()`.
 - Keep `README.md` in sync with the implemented API.
