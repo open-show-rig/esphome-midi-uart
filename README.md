@@ -54,9 +54,14 @@ No `midi:` block is needed; add one only if you want a virtual port.
   It may have only an `rx_pin` (MIDI in only) or only a `tx_pin` (MIDI out only).
 - **running_status** (*Optional*, boolean): When sending, leave out the status byte of a channel message that has
   the same status as the one before. Saves bandwidth; some old receivers mishandle it. Default `false`.
+- **max_bytes_per_loop** (*Optional*, int, 1–8192): Maximum number of received UART bytes drained per main `loop()`
+  pass. Bytes are read in fixed 32-byte stack chunks so increasing this uses no extra RAM. Default `128`.
 
 Plus the options shared by every MIDI port (see the [`midi` README](../esphome_midi/README.md)):
 
+- **direction** (*Optional*, string): `input`, `output`, or `both`. When omitted, direction is auto-detected from
+  the `uart` bus's `rx_pin` / `tx_pin`. When specified, config validation requires the matching `rx_pin` and/or
+  `tx_pin` on the `uart` bus (and allows restricting a two-pin UART to `input` or `output` only).
 - **thru** (*Optional*, list of port IDs): Ports every received message is sent out of. Listing this port's own
   ID enables soft-thru (daisy-chaining MIDI IN to MIDI OUT) without a validation warning.
 - **allow_thru_echo** (*Optional*, boolean): Allow messages originating on this port to be forwarded back out of
@@ -138,8 +143,9 @@ button:
 
 ## Limitations
 
-- At most 128 bytes are read per main loop pass (MIDI delivers about 50 bytes per 16 ms pass at full speed). The
-  UART's own receive buffer holds the rest, so keep the `uart` `rx_buffer_size` large enough for long SysEx dumps.
+- At most `max_bytes_per_loop` (default `128`) bytes are read per main loop pass (MIDI delivers about 50 bytes per
+  16 ms pass at full speed). The UART's own receive buffer holds the rest, so keep the `uart` `rx_buffer_size`
+  large enough for long SysEx dumps (and raise `max_bytes_per_loop` if needed for rapid bursts).
 - Running status is only used for sending. Received running status is always understood.
 
 ## License

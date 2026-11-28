@@ -32,14 +32,19 @@ tests/
 
 ## How it works
 
-- `loop()` reads up to `MAX_BYTES_PER_LOOP` (128) bytes in 32-byte chunks with `available()` / `read_array()` and
-  feeds them to `receive_bytes_()` (the base parser handles running status, real-time, SysEx).
+- `loop()` reads up to `max_bytes_per_loop_` (default `128`, configurable `1–8192`) bytes in fixed 32-byte stack
+  chunks with `available()` / `read_array()` and feeds them to `receive_bytes_()` (the base parser handles running
+  status, real-time, SysEx).
 - `send_message_()` encodes short messages with `MidiStreamEncoder` (optional running status) and writes SysEx
   straight from the message view, calling `note_sent()` so running status is cleared.
-- Python checks the referenced `uart` config: a bus with pins but no `rx_pin` disables receiving, no `tx_pin`
-  disables sending (`set_rx_enabled` / `set_tx_enabled`). Buses without pin options (host serial) do both.
-- `uart.final_validate_device_schema(..., baud_rate=31250, data_bits=8, parity="NONE", stop_bits=1)` does the
-  bus check; `check_uart_settings()` is deprecated in newer ESPHome and not used.
+- Python registers `_uart_directions` via `midi.register_direction_resolver(DOMAIN, _uart_directions)`: when
+  `direction` is omitted, a bus with pins but no `rx_pin` disables receiving and no `tx_pin` disables sending
+  (buses without pin options, e.g. host serial, do both). `midi.register_midi_port()` applies the resolved
+  `rx_enabled_` / `tx_enabled_` flags on `MidiPort`.
+- `FINAL_VALIDATE_SCHEMA` runs `uart.final_validate_device_schema(..., baud_rate=31250, data_bits=8,
+  parity="NONE", stop_bits=1, require_rx=..., require_tx=...)` (setting `require_rx` / `require_tx` when
+  `direction` is explicitly configured) followed by `midi.final_validate_midi_port`. `check_uart_settings()` is
+  deprecated in newer ESPHome and not used.
 
 ## Tests
 
