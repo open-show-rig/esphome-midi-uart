@@ -2,14 +2,14 @@
 
 An [ESPHome](https://esphome.io) external component for classic 5-pin DIN (or TRS) MIDI, using an ESPHome
 [`uart`](https://esphome.io/components/uart/) bus at 31250 baud. It is a transport for the
-[`midi`](../esphome_midi) base component: every `midi_uart` port has all the options, triggers and actions of a
-MIDI port, and can thru to and from any other MIDI port (virtual, USB, BLE, …).
+[`midi`](https://github.com/open-show-rig/esphome-midi) base component: every `midi_uart` port has all the options, triggers and actions of a
+MIDI port, and can route to and from any other MIDI port (virtual, USB, BLE, …).
 
 ## Features
 
 - MIDI in, MIDI out, or both, on any UART that ESPHome supports (ESP32 with ESP-IDF or Arduino, ESP8266,
   RP2040, LibreTiny).
-- Several ports at once, with thru between them and to other port types.
+- Several ports at once, with routing between them and to other port types.
 - Optional running status when sending.
 - No Arduino MIDI library, no memory allocation while receiving or sending.
 
@@ -19,9 +19,9 @@ Both repositories are needed: this one and the `midi` base.
 
 ```yaml
 external_components:
-  - source: github://OWNER/esphome_midi        # placeholder until published
+  - source: github://open-show-rig/esphome-midi
     components: [midi]
-  - source: github://OWNER/esphome_midi_uart   # placeholder until published
+  - source: github://open-show-rig/esphome-midi-uart
     components: [midi_uart]
 ```
 
@@ -57,7 +57,7 @@ No `midi:` block is needed; add one only if you want a virtual port.
 - **max_bytes_per_loop** (*Optional*, int, 1–8192): Maximum number of received UART bytes drained per main `loop()`
   pass. Bytes are read in fixed 32-byte stack chunks so increasing this uses no extra RAM. Default `128`.
 
-Plus the options shared by every MIDI port (see the [`midi` README](../esphome_midi/README.md)):
+Plus the options shared by every MIDI port (see the [`midi` README](https://github.com/open-show-rig/esphome-midi/blob/main/README.md)):
 
 - **direction** (*Optional*, string): `input`, `output`, or `both`. When omitted, direction is auto-detected from
   the `uart` bus's `rx_pin` / `tx_pin`. When specified, config validation requires the matching `rx_pin` and/or
@@ -74,8 +74,8 @@ Plus the options shared by every MIDI port (see the [`midi` README](../esphome_m
 All the triggers (`on_message`, `on_note_on`, `on_note_off`, `on_control_change`, `on_program_change`,
 `on_pitch_bend`, `on_channel_pressure`, `on_poly_pressure`, `on_sysex`, `on_realtime`), actions (`midi.send`,
 `midi.send_*`, `midi.send_raw`, `midi.inject`) and the `midi.is_connected` condition of the
-[`midi` component](../esphome_midi/README.md) work on `midi_uart` ports. A UART port is always "connected".
-See [`esphome_midi/EXAMPLES.md`](../esphome_midi/EXAMPLES.md) for filtering-thru, remapping, and routing
+[`midi` component](https://github.com/open-show-rig/esphome-midi/blob/main/README.md) work on `midi_uart` ports. A UART port is always "connected".
+See [`esphome-midi/EXAMPLES.md`](https://github.com/open-show-rig/esphome-midi/blob/main/EXAMPLES.md) for filtering-thru, remapping, and routing
 patterns.
 
 ## Examples

@@ -1,22 +1,22 @@
-# esphome_midi_uart — agent guide
+# esphome-midi-uart — agent guide
 
 This repo holds the ESPHome external component `midi_uart`: DIN/TRS MIDI over an ESPHome `uart` bus. The workspace
 guide one level up (`../AGENTS.md`) is the authority on design; this file covers what is specific to this repo.
 
-## Dependency on esphome_midi
+## Dependency on esphome-midi
 
-- `midi_uart` is a transport for the `midi` base component in the sibling repo `../esphome_midi`. It relies on
-  the contract described in `../esphome_midi/AGENTS.md` (`MidiPort`, `midi_port_schema`, `register_midi_port`,
+- `midi_uart` is a transport for the `midi` base component in the sibling repo `../esphome-midi`. It relies on
+  the contract described in `../esphome-midi/AGENTS.md` (`MidiPort`, `midi_port_schema`, `register_midi_port`,
   `MidiStreamEncoder`).
 - Test YAMLs reference both repos with **local relative paths**, assuming the sibling layout:
   ```yaml
   external_components:
-    - source: { type: local, path: ../../esphome_midi/components }
+    - source: { type: local, path: ../../esphome-midi/components }
     - source: { type: local, path: ../components }
   ```
   CI (or anyone without the sibling checkout) needs git sources for both instead.
-- If a change here needs a change in the base, make it in `esphome_midi` with its own commit and re-run the base
-  tests (`bash esphome_midi/tests/unit/run.sh` from the workspace root).
+- If a change here needs a change in the base, make it in `esphome-midi` with its own commit and re-run the base
+  tests (`bash esphome-midi/tests/unit/run.sh` from the workspace root).
 
 ## Layout
 
@@ -48,7 +48,7 @@ tests/
 
 ## Tests
 
-From the workspace root: `esphome compile esphome_midi_uart/tests/<target>.yaml`.
+From the workspace root: `esphome compile esphome-midi-uart/tests/<target>.yaml`.
 
 ## Conventions
 

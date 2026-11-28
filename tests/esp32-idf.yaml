@@ -12,7 +12,7 @@ logger:
 external_components:
   - source:
       type: local
-      path: ../../esphome_midi/components
+      path: ../../esphome-midi/components
   - source:
       type: local
       path: ../components
