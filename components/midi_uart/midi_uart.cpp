@@ -8,9 +8,9 @@ namespace esphome::midi_uart {
 
 static const char *const TAG = "midi.uart";
 
-// 31250 baud is 3125 bytes/s, about 50 bytes per 16 ms loop. Reading at most this much per loop keeps a burst
-// (e.g. a large SysEx dump) from holding up other components; the UART buffer keeps the rest for the next loop.
-static constexpr size_t MAX_BYTES_PER_LOOP = 128;
+// 31250 baud is 3125 bytes/s, about 50 bytes per 16 ms loop. Reading at most max_bytes_per_loop_ bytes per loop
+// in fixed stack chunks keeps a burst (e.g. a large SysEx dump) from holding up other components without dynamic
+// allocation; the UART buffer keeps the rest for the next loop.
 static constexpr size_t READ_CHUNK = 32;
 
 void MidiUartPort::setup() { this->setup_midi_port_(); }
@@ -19,7 +19,7 @@ void MidiUartPort::loop() {
   if (!this->rx_enabled_)
     return;
   uint8_t buffer[READ_CHUNK];
-  size_t budget = MAX_BYTES_PER_LOOP;
+  size_t budget = this->max_bytes_per_loop_;
   while (budget > 0) {
     const size_t available = this->available();
     if (available == 0)
@@ -48,13 +48,12 @@ void MidiUartPort::send_message_(const midi::MidiMessage &msg) {
 }
 
 void MidiUartPort::dump_config() {
-  ESP_LOGCONFIG(TAG,
-                "MIDI UART port:\n"
-                "  Receive: %s\n"
-                "  Send: %s\n"
-                "  Running status: %s",
-                YESNO(this->rx_enabled_), YESNO(this->tx_enabled_), YESNO(this->encoder_.get_running_status()));
+  ESP_LOGCONFIG(TAG, "MIDI UART port:");
   this->dump_midi_port_config_(TAG);
+  ESP_LOGCONFIG(TAG,
+                "  Running status: %s\n"
+                "  Max bytes per loop: %u",
+                YESNO(this->encoder_.get_running_status()), static_cast<unsigned>(this->max_bytes_per_loop_));
 }
 
 }  // namespace esphome::midi_uart

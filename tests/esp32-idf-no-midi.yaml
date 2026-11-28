@@ -30,6 +30,7 @@ uart:
 midi_uart:
   - id: din_in
     uart_id: uart_in
+    max_bytes_per_loop: 64
     thru: [din_out]
     on_message:
       - then:

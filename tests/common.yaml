@@ -17,7 +17,9 @@ midi:
 midi_uart:
   - id: din_a
     uart_id: uart_a
+    direction: both
     running_status: true
+    max_bytes_per_loop: 256
     thru: [din_b, midi_bus]
     on_control_change:
       - channel: 1

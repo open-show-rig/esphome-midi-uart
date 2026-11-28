@@ -3,8 +3,7 @@
 import esphome.codegen as cg
 from esphome.components import midi, uart
 import esphome.config_validation as cv
-from esphome.const import CONF_ID, CONF_RX_PIN, CONF_TX_PIN, CONF_UART_ID
-from esphome.core import CORE
+from esphome.const import CONF_DIRECTION, CONF_ID, CONF_RX_PIN, CONF_TX_PIN, CONF_UART_ID
 from esphome.types import ConfigType
 
 AUTO_LOAD = ["midi"]
@@ -13,6 +12,7 @@ DEPENDENCIES = ["uart"]
 DOMAIN = "midi_uart"
 MULTI_CONF = True
 
+CONF_MAX_BYTES_PER_LOOP = "max_bytes_per_loop"
 CONF_RUNNING_STATUS = "running_status"
 
 MIDI_BAUD_RATE = 31250
@@ -27,6 +27,9 @@ CONFIG_SCHEMA = (
         {
             cv.GenerateID(): cv.declare_id(MidiUartPort),
             cv.Optional(CONF_RUNNING_STATUS, default=False): cv.boolean,
+            cv.Optional(CONF_MAX_BYTES_PER_LOOP, default=128): cv.int_range(
+                min=1, max=8192
+            ),
         }
     )
     .extend(midi.midi_port_schema(warn_on_self_thru=False))
@@ -34,19 +37,15 @@ CONFIG_SCHEMA = (
     .extend(cv.COMPONENT_SCHEMA)
 )
 
-# MIDI is 31250 baud, 8N1. Neither pin is required: receive-only and send-only ports are fine.
-FINAL_VALIDATE_SCHEMA = uart.final_validate_device_schema(
-    DOMAIN, baud_rate=MIDI_BAUD_RATE, data_bits=8, parity="NONE", stop_bits=1
-)
 
-
-def _uart_directions(uart_id) -> tuple[bool, bool]:
-    """(receive, send) for the uart bus `uart_id`.
+def _uart_directions(port_conf: ConfigType, fconf) -> tuple[bool, bool]:
+    """(receive, send) auto-detected from the UART bus referenced by `port_conf`.
 
     A bus with pins can only receive with an rx_pin and send with a tx_pin. Buses without pin options (e.g. a
     host serial port) do both.
     """
-    for conf in CORE.config.get("uart", []):
+    uart_id = port_conf[CONF_UART_ID]
+    for conf in fconf.get("uart", []):
         if conf[CONF_ID].id != uart_id.id:
             continue
         if CONF_RX_PIN not in conf and CONF_TX_PIN not in conf:
@@ -55,14 +54,34 @@ def _uart_directions(uart_id) -> tuple[bool, bool]:
     return True, True
 
 
+midi.register_direction_resolver(DOMAIN, _uart_directions)
+
+
+def _final_validate(config: ConfigType) -> ConfigType:
+    direction = config.get(CONF_DIRECTION)
+    require_rx = direction in (midi.DIRECTION_INPUT, midi.DIRECTION_BOTH)
+    require_tx = direction in (midi.DIRECTION_OUTPUT, midi.DIRECTION_BOTH)
+    # MIDI is 31250 baud, 8N1. When `direction` is omitted neither pin is required so RX-only and TX-only
+    # ports are auto-detected from the UART config.
+    uart.final_validate_device_schema(
+        DOMAIN,
+        baud_rate=MIDI_BAUD_RATE,
+        data_bits=8,
+        parity="NONE",
+        stop_bits=1,
+        require_rx=require_rx,
+        require_tx=require_tx,
+    )(config)
+    return midi.final_validate_midi_port(config)
+
+
+FINAL_VALIDATE_SCHEMA = _final_validate
+
+
 async def to_code(config: ConfigType) -> None:
     var = cg.new_Pvariable(config[CONF_ID])
     await cg.register_component(var, config)
     await uart.register_uart_device(var, config)
     cg.add(var.set_running_status(config[CONF_RUNNING_STATUS]))
-    rx_enabled, tx_enabled = _uart_directions(config[CONF_UART_ID])
-    if not rx_enabled:
-        cg.add(var.set_rx_enabled(False))
-    if not tx_enabled:
-        cg.add(var.set_tx_enabled(False))
+    cg.add(var.set_max_bytes_per_loop(config[CONF_MAX_BYTES_PER_LOOP]))
     await midi.register_midi_port(var, config)
