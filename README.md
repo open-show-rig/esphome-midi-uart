@@ -183,6 +183,20 @@ button:
   can briefly pause the main loop — and raise `max_bytes_per_loop` if needed for rapid bursts.
 - Running status is only used for sending. Received running status is always understood.
 
+## Acknowledgments
+
+- The [ESPHome](https://esphome.io) project and its contributors.
+- The original [UART MIDI input component](https://github.com/muxa/esphome-midi) by
+  [muxa](https://github.com/muxa), and the [FortySevenEffects Arduino MIDI
+  Library](https://github.com/FortySevenEffects/arduino_midi_library). This work grew from this
+  excellent starting point, adding features and incorporating additional transports from the
+  library's collection. This component has been rebuilt from scratch for modularity and to minimize
+  dependencies, particularly on the Arduino framework, for broader compatibility with modern
+  ESPHome.
+
+*open-show-rig is an independent community project and is not affiliated with or endorsed by ESPHome
+or the Open Home Foundation.*
+
 ## License
 
 This project is licensed under the same dual-license
