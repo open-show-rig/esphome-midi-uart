@@ -183,6 +183,11 @@ button:
   can briefly pause the main loop — and raise `max_bytes_per_loop` if needed for rapid bursts.
 - Running status is only used for sending. Received running status is always understood.
 
+## Support
+
+Part of [open-show-rig](https://github.com/open-show-rig). If this is useful to you, please consider
+[sponsoring the maintainer](https://github.com/sponsors/bibach).
+
 ## Acknowledgments
 
 - The [ESPHome](https://esphome.io) project and its contributors.
