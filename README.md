@@ -13,6 +13,16 @@ MIDI port, and can route to and from any other MIDI port (virtual, USB, BLE, …
 - Optional running status when sending.
 - No Arduino MIDI library, no memory allocation while receiving or sending.
 
+## Requirements / Compatibility
+
+- **ESPHome:** Developed and tested against ESPHome 2026.11.0 (and expected to work on newer releases).
+  Older versions are untested, but reports of success (or failure) with them are welcome!
+- **Hardware-tested:** ESP32-S3 with ESP-IDF — LilyGO T-Embed with DIN MIDI IN/OUT
+- **Compile-tested (no hardware):** ESP32 (ESP-IDF and Arduino), ESP8266 (Arduino), RP2040 (Arduino),
+  and BK72xx (LibreTiny). Should work on any target supported by ESPHome's `uart` component (such as
+  RTL87xx / LN882x), except host (doesn't support 31250 baud) and nrf52 (no ESPHome uart support yet).
+- **Home Assistant:** Not required. Works fully standalone or alongside Home Assistant.
+
 ## Installation
 
 Both repositories are needed: this one and the `midi` base.
@@ -111,6 +121,29 @@ midi_uart:
     thru: [din_1, midi_bus]
 ```
 
+### Increasing UART buffers for large SysEx messages
+
+Use `rx_buffer_size` to make sure the UART has enough buffer space if you expect to receive large
+SysEx messages (see [Limitations](#limitations)).
+
+```yaml
+uart:
+  - id: uart_din
+    rx_pin: GPIO16
+    tx_pin: GPIO17
+    baud_rate: 31250
+    rx_buffer_size: 512   # recommended if receiving large SysEx dumps
+
+midi_uart:
+  - id: din
+    uart_id: uart_din
+    sysex_max_length: 256
+    on_sysex:
+      - logger.log:
+          format: "RX SysEx len=%u"
+          args: ['(unsigned) data.size()']
+```
+
 ### Send-only port with running status
 
 ```yaml
@@ -143,9 +176,11 @@ button:
 
 ## Limitations
 
-- At most `max_bytes_per_loop` (default `128`) bytes are read per main loop pass (MIDI delivers about 50 bytes per
-  16 ms pass at full speed). The UART's own receive buffer holds the rest, so keep the `uart` `rx_buffer_size`
-  large enough for long SysEx dumps (and raise `max_bytes_per_loop` if needed for rapid bursts).
+- At most `max_bytes_per_loop` (default `128`) bytes are read per main loop pass (MIDI delivers
+  about 50 bytes per 16 ms pass at full speed). The UART's own receive buffer holds the rest, so
+  keep the `uart` `rx_buffer_size` (defaults to 256) large enough for long SysEx dumps — especially
+  if you raise `sysex_max_length` above 128, or alongside Wi-Fi, logging, or display updates that
+  can briefly pause the main loop — and raise `max_bytes_per_loop` if needed for rapid bursts.
 - Running status is only used for sending. Received running status is always understood.
 
 ## License
