@@ -20,7 +20,12 @@ midi_uart:
     direction: both
     running_status: true
     max_bytes_per_loop: 256
+    connection_timeout: 500ms
     thru: [din_b, midi_bus]
+    on_connect:
+      - logger.log: "din_a connected"
+    on_disconnect:
+      - logger.log: "din_a disconnected"
     on_control_change:
       - channel: 1
         control: [1, 7]

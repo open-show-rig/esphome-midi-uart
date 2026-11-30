@@ -24,12 +24,18 @@ class MidiUartPort : public Component, public uart::UARTDevice, public midi::Mid
   /// Maximum number of received UART bytes drained per loop() iteration.
   void set_max_bytes_per_loop(uint16_t max_bytes) { this->max_bytes_per_loop_ = max_bytes; }
   uint16_t get_max_bytes_per_loop() const { return this->max_bytes_per_loop_; }
+  /// Optional RX idle timeout (ms) for connection tracking (e.g. 500ms for Active Sensing). 0 = always connected.
+  void set_connection_timeout(uint32_t timeout_ms) { this->connection_timeout_ms_ = timeout_ms; }
+  uint32_t get_connection_timeout() const { return this->connection_timeout_ms_; }
 
  protected:
   void send_message_(const midi::MidiMessage &msg) override;
 
   midi::MidiStreamEncoder encoder_;
+  uint32_t connection_timeout_ms_{0};
+  uint32_t last_rx_ms_{0};
   uint16_t max_bytes_per_loop_{DEFAULT_MAX_BYTES_PER_LOOP};
+  bool startup_connected_{false};
 };
 
 }  // namespace esphome::midi_uart

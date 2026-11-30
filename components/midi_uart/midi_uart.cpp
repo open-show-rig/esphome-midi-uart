@@ -1,7 +1,9 @@
 #include "midi_uart.h"
 
 #include <algorithm>
+#include <cinttypes>
 
+#include "esphome/core/hal.h"
 #include "esphome/core/log.h"
 
 namespace esphome::midi_uart {
@@ -13,22 +15,44 @@ static const char *const TAG = "midi.uart";
 // allocation; the UART buffer keeps the rest for the next loop.
 static constexpr size_t READ_CHUNK = 32;
 
-void MidiUartPort::setup() { this->setup_midi_port_(); }
+void MidiUartPort::setup() {
+  this->setup_midi_port_();
+  if (this->connection_timeout_ms_ > 0) {
+    this->add_on_message_callback([this](const midi::MidiMessage &) {
+      this->last_rx_ms_ = millis();
+      this->set_connected_(true);
+    });
+  }
+}
 
 void MidiUartPort::loop() {
-  if (!this->rx_enabled_)
-    return;
-  uint8_t buffer[READ_CHUNK];
-  size_t budget = this->max_bytes_per_loop_;
-  while (budget > 0) {
-    const size_t available = this->available();
-    if (available == 0)
-      break;
-    const size_t count = std::min({available, budget, READ_CHUNK});
-    if (!this->read_array(buffer, count))
-      break;
-    this->receive_bytes_(buffer, count);
-    budget -= count;
+  if (this->connection_timeout_ms_ == 0) {
+    if (!this->startup_connected_) {
+      this->startup_connected_ = true;
+      this->set_connected_(true);
+    }
+    if (!this->rx_enabled_) {
+      this->disable_loop();
+      return;
+    }
+  }
+  if (this->rx_enabled_) {
+    uint8_t buffer[READ_CHUNK];
+    size_t budget = this->max_bytes_per_loop_;
+    while (budget > 0) {
+      const size_t available = this->available();
+      if (available == 0)
+        break;
+      const size_t count = std::min({available, budget, READ_CHUNK});
+      if (!this->read_array(buffer, count))
+        break;
+      this->receive_bytes_(buffer, count);
+      budget -= count;
+    }
+  }
+  if (this->connection_timeout_ms_ > 0 && this->is_connected() &&
+      (millis() - this->last_rx_ms_) >= this->connection_timeout_ms_) {
+    this->set_connected_(false);
   }
 }
 
@@ -54,6 +78,9 @@ void MidiUartPort::dump_config() {
                 "  Running status: %s\n"
                 "  Max bytes per loop: %u",
                 YESNO(this->encoder_.get_running_status()), static_cast<unsigned>(this->max_bytes_per_loop_));
+  if (this->connection_timeout_ms_ > 0) {
+    ESP_LOGCONFIG(TAG, "  Connection timeout: %" PRIu32 " ms", this->connection_timeout_ms_);
+  }
 }
 
 }  // namespace esphome::midi_uart

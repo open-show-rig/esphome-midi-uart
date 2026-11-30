@@ -66,6 +66,11 @@ No `midi:` block is needed; add one only if you want a virtual port.
   the same status as the one before. Saves bandwidth; some old receivers mishandle it. Default `false`.
 - **max_bytes_per_loop** (*Optional*, int, 1–8192): Maximum number of received UART bytes drained per main `loop()`
   pass. Bytes are read in fixed 32-byte stack chunks so increasing this uses no extra RAM. Default `128`.
+- **connection_timeout** (*Optional*, [Time](https://esphome.io/guides/configuration-types/#time)): Optional RX
+  idle timeout for `midi.is_connected`, `on_connect`, and `on_disconnect` (for example `500ms` with a peer that
+  sends MIDI Active Sensing every 300 ms). When omitted, the port becomes connected once startup completes and
+  remains connected. When set, the port starts disconnected, connects on any received MIDI message (including
+  Active Sensing), and disconnects if no message arrives within the timeout.
 
 Plus the options shared by every MIDI port (see the [`midi` README](https://github.com/open-show-rig/esphome-midi/blob/main/README.md)):
 
@@ -81,10 +86,12 @@ Plus the options shared by every MIDI port (see the [`midi` README](https://gith
 
 ## Triggers, actions and conditions
 
-All the triggers (`on_message`, `on_note_on`, `on_note_off`, `on_control_change`, `on_program_change`,
-`on_pitch_bend`, `on_channel_pressure`, `on_poly_pressure`, `on_sysex`, `on_realtime`), actions (`midi.send`,
-`midi.send_*`, `midi.send_raw`, `midi.inject`) and the `midi.is_connected` condition of the
-[`midi` component](https://github.com/open-show-rig/esphome-midi/blob/main/README.md) work on `midi_uart` ports. A UART port is always "connected".
+All the triggers (`on_connect`, `on_disconnect`, `on_message`, `on_note_on`, `on_note_off`, `on_control_change`,
+`on_program_change`, `on_pitch_bend`, `on_channel_pressure`, `on_poly_pressure`, `on_sysex`, `on_realtime`),
+actions (`midi.send`, `midi.send_*`, `midi.send_raw`, `midi.inject`) and the `midi.is_connected` condition of the
+[`midi` component](https://github.com/open-show-rig/esphome-midi/blob/main/README.md) work on `midi_uart` ports.
+Without `connection_timeout`, a UART port becomes connected once startup completes and stays connected; with
+`connection_timeout`, connection state tracks incoming MIDI activity.
 See [`esphome-midi/EXAMPLES.md`](https://github.com/open-show-rig/esphome-midi/blob/main/EXAMPLES.md) for filtering-thru, remapping, and routing
 patterns.
 
