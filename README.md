@@ -23,6 +23,39 @@ MIDI port, and can route to and from any other MIDI port (virtual, USB, BLE, …
   RTL87xx / LN882x), except host (doesn't support 31250 baud) and nrf52 (no ESPHome uart support yet).
 - **Home Assistant:** Not required. Works fully standalone or alongside Home Assistant.
 
+## MIDI Connector Hardware
+
+Unlike most other transports provided by this [project](https://github.com/open-show-rig), a typical
+ESP32 or similar board does not have all of the required hardware for UART MIDI connections, such as
+via 5-pin DIN or TRS jacks.
+
+A connector breakout board alone is not necessarily a suitable MIDI interface. Prefer modules with
+documented schematics or specifications confirming that it provides **proper electrical isolation
+and signal conditioning**, rather than simply exposing the connector pins. For reliable operation
+with an ESP32 or similar microcontroller:
+
+- **Opto-isolation on MIDI IN:** MIDI IN should use an optocoupler to electrically isolate the
+  receiving device and protect the microcontroller from ground loops and electrical faults.
+- **Proper output circuitry:** MIDI OUT should include the appropriate current-limiting resistors
+  and output circuitry to meet the MIDI electrical specifications.
+- **3.3V logic compatibility:** For an ESP32-based board, the module should operate with 3.3V UART
+  signals, without requiring 5V logic or exposing ESP32 GPIO pins to 5V. Other boards or
+  microcontrollers may require 5V logic, instead. Some products support both, via a jumper.
+- **UART compatibility:** The module should connect directly to standard UART TX/RX signals, without
+  requiring additional level shifters or signal conditioning.
+- **Correct connector implementation:** For TRS MIDI, verify the module uses the appropriate Type A
+  or Type B wiring, as required by your equipment.
+
+### Tested Products
+
+The maintainer has had success on real hardware with both of the "Badass" products, below, either
+directly connected to the ESP32's UART pins or via an I2C UART multiplexer. Have you used something
+else?  Feel free to provide information on other hardware
+[here](https://github.com/open-show-rig/esphome-midi-uart/issues/1).
+
+- [Badass MIDI CHIP Pro](https://www.roxxxtar.com/badassmidi-midi-chip-pro) for 5-pin DIN
+- [Badass MC Pro Micro](https://www.roxxxtar.com/badassmidi-midi-chip-pro-micro) for TRS Type A
+
 ## Installation
 
 Both repositories are needed: this one and the `midi` base.
