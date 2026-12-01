@@ -86,9 +86,12 @@ Plus the options shared by every MIDI port (see the [`midi` README](https://gith
 
 ## Triggers, actions and conditions
 
-All the triggers (`on_connect`, `on_disconnect`, `on_message`, `on_note_on`, `on_note_off`, `on_control_change`,
+All triggers (`on_connect`, `on_disconnect`, `on_message`, `on_note_on`, `on_note_off`, `on_control_change`,
 `on_program_change`, `on_pitch_bend`, `on_channel_pressure`, `on_poly_pressure`, `on_sysex`, `on_realtime`),
-actions (`midi.send`, `midi.send_*`, `midi.send_raw`, `midi.inject`) and the `midi.is_connected` condition of the
+actions (`midi.send`, `midi.send_note_on`, `midi.send_note_off`, `midi.send_control_change`,
+`midi.send_program_change`, `midi.send_pitch_bend`, `midi.send_channel_pressure`, `midi.send_poly_pressure`,
+`midi.send_sysex`, `midi.send_realtime`, `midi.send_raw`, `midi.inject`), and the `midi.is_connected`
+condition from the
 [`midi` component](https://github.com/open-show-rig/esphome-midi/blob/main/README.md) work on `midi_uart` ports.
 Without `connection_timeout`, a UART port becomes connected once startup completes and stays connected; with
 `connection_timeout`, connection state tracks incoming MIDI activity.
