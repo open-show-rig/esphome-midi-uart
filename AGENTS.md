@@ -45,6 +45,9 @@ tests/
   parity="NONE", stop_bits=1, require_rx=..., require_tx=...)` (setting `require_rx` / `require_tx` when
   `direction` is explicitly configured) followed by `midi.final_validate_midi_port`. `check_uart_settings()` is
   deprecated in newer ESPHome and not used.
+- The port becomes connected once startup completes and remains connected, unless `connection_timeout` is set,
+  then the port starts disconnected, connects on any received MIDI message (including Active Sensing), and
+  disconnects if no message arrives within the timeout.
 
 ## Tests
 
