@@ -34,10 +34,12 @@ documented schematics or specifications confirming that it provides **proper ele
 and signal conditioning**, rather than simply exposing the connector pins. For reliable operation
 with an ESP32 or similar microcontroller:
 
-- **Opto-isolation on MIDI IN:** MIDI IN should use an optocoupler to electrically isolate the
-  receiving device and protect the microcontroller from ground loops and electrical faults.
+- **Opto-isolation on MIDI IN:** MIDI IN should use an optocoupler (e.g., 6N138 or H11L1) to
+  electrically isolate the receiving device and protect the microcontroller from ground loops and
+  electrical faults, as required by the MIDI 1.0 electrical specification.
 - **Proper output circuitry:** MIDI OUT should include the appropriate current-limiting resistors
-  and output circuitry to meet the MIDI electrical specifications.
+  (e.g., 33 Ω / 10 Ω at 3.3 V per the MIDI 1.0 3.3 V spec update) or a buffer and output circuitry
+  to meet the MIDI electrical specifications.
 - **3.3V logic compatibility:** For an ESP32-based board, the module should operate with 3.3V UART
   signals, without requiring 5V logic or exposing ESP32 GPIO pins to 5V. Other boards or
   microcontrollers may require 5V logic, instead. Some products support both, via a jumper.
@@ -210,13 +212,6 @@ button:
           value: 0
 ```
 
-## Hardware notes
-
-- MIDI IN needs an opto-isolator (e.g. 6N138 or H11L1) between the DIN socket and the RX pin, as in the MIDI 1.0
-  electrical specification. MIDI OUT at 3.3 V uses 33 Ω / 10 Ω resistors (MIDI 1.0 3.3 V spec update) or a buffer.
-- On ESP8266, the only full hardware UART is the one used for logging and flashing; set `logger: baud_rate: 0`
-  to use it for MIDI, or use software serial on other pins.
-
 ## Limitations
 
 - At most `max_bytes_per_loop` (default `128`) bytes are read per main loop pass (MIDI delivers
@@ -225,6 +220,8 @@ button:
   if you raise `sysex_max_length` above 128, or alongside Wi-Fi, logging, or display updates that
   can briefly pause the main loop — and raise `max_bytes_per_loop` if needed for rapid bursts.
 - Running status is only used for sending. Received running status is always understood.
+- On ESP8266, the only full hardware UART is the one used for logging and flashing; set `logger: baud_rate: 0`
+  to use it for MIDI, or use software serial on other pins.
 
 ## Support
 
