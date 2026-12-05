@@ -2,8 +2,8 @@
 
 An [ESPHome](https://esphome.io) external component for classic 5-pin DIN (or TRS) MIDI, using an ESPHome
 [`uart`](https://esphome.io/components/uart/) bus at 31250 baud. It is a transport for the
-[`midi`](https://github.com/open-show-rig/esphome-midi) base component: every `midi_uart` port has all the options, triggers and actions of a
-MIDI port, and can route to and from any other MIDI port (virtual, USB, BLE, …).
+[`midi`](https://github.com/open-show-rig/esphome-midi) base component: every `midi_uart` port has all the options,
+triggers, actions, and conditions of a MIDI port, and can route to and from any other MIDI port (virtual, USB, BLE, …).
 
 ## Features
 
@@ -20,7 +20,7 @@ MIDI port, and can route to and from any other MIDI port (virtual, USB, BLE, …
 - **Hardware-tested:** ESP32-S3 with ESP-IDF — LilyGO T-Embed with DIN MIDI IN/OUT
 - **Compile-tested (no hardware):** ESP32 (ESP-IDF and Arduino), ESP8266 (Arduino), RP2040 (Arduino),
   and BK72xx (LibreTiny). Should work on any target supported by ESPHome's `uart` component (such as
-  RTL87xx / LN882x), except host (doesn't support 31250 baud) and nrf52 (no ESPHome uart support yet).
+  RTL87xx / LN882x), except host (doesn't support 31250 baud) and nRF52 (no ESPHome `uart` support yet).
 - **Home Assistant:** Not required. Works fully standalone or alongside Home Assistant.
 
 ## MIDI Connector Hardware
@@ -247,8 +247,7 @@ or the Open Home Foundation.*
 
 ## License
 
-This project is licensed under the same dual-license
-arrangement as ESPHome:
+This project is licensed under the same dual-license arrangement as ESPHome:
 
 - C++ runtime code: GPL-3.0-only
 - Python and other files: MIT
